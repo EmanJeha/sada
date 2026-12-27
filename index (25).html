@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>صدى – سرّ الكهف المظلم</title>
+<meta name="description" content="صدى: لعبة استكشاف علمية عربية. تستكشف كهفًا مظلمًا بالموجات الصوتية فقط، وتتعلم الصدى والمسافة والتردد والرنين وشدة الصوت وسرعته في الأوساط.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07060c;--ink:#f4efe6;--mut:#a8a2b8;--gold:#ffc857;--cy:#4de1ff;--pk:#ff5c8a;--card:rgba(22,19,34,.86);--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:"Cairo",Tahoma,system-ui,sans-serif;overflow:hidden;user-select:none}
+body.big{font-size:18px}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit}
+canvas{direction:ltr;display:block}
+#cv{position:fixed;inset:0;width:100%;height:100%}
+.screen{position:fixed;inset:0;display:none;overflow-y:auto;z-index:20;padding:max(16px,3vw)}
+.screen.on{display:block}
+.bgcave{background:radial-gradient(ellipse at 50% 0%,#2a1b3d 0%,#0d0a16 55%,#050409 100%)}
+.wrap{max-width:1040px;margin:0 auto}
+.glass{background:var(--card);border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(10px);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.btn{background:linear-gradient(135deg,#ffc857,#ff8a3d);color:#1b1020;font-weight:800;border-radius:16px;padding:12px 22px;font-size:1.05em;box-shadow:0 6px 0 #a4501d,0 10px 24px rgba(255,138,61,.35);transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 3px 0 #a4501d}
+.btn.sec{background:rgba(255,255,255,.08);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.cy{background:linear-gradient(135deg,#4de1ff,#7b6cff);color:#0b0718;box-shadow:0 6px 0 #3a2f9e,0 10px 24px rgba(77,225,255,.3)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+h1.logo{font-size:clamp(64px,13vw,132px);font-weight:900;line-height:1.35;padding-bottom:.1em;text-align:center;background:linear-gradient(180deg,#fff 0%,#ffc857 55%,#ff6a3d 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 30px rgba(255,200,87,.35))}
+.sub{color:var(--mut);text-align:center}
+.rings{position:relative;height:120px;margin:-10px auto 0;width:240px}
+.rings i{position:absolute;left:50%;top:50%;border:2px solid var(--cy);border-radius:50%;transform:translate(-50%,-50%);animation:ring 2.6s infinite ease-out;opacity:0}
+.rings i:nth-child(2){animation-delay:.65s;border-color:#7b6cff}.rings i:nth-child(3){animation-delay:1.3s;border-color:var(--pk)}.rings i:nth-child(4){animation-delay:1.95s;border-color:var(--gold)}
+@keyframes ring{0%{width:10px;height:10px;opacity:1}100%{width:240px;height:240px;opacity:0}}
+.intro{max-width:520px;margin:4vh auto;padding:26px;text-align:center}
+.avs{display:flex;gap:16px;justify-content:center;margin:14px 0}
+.av{width:96px;height:96px;border-radius:24px;font-size:56px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 2px var(--line)}
+.av.on{box-shadow:inset 0 0 0 3px var(--gold),0 0 24px rgba(255,200,87,.4);background:rgba(255,200,87,.12)}
+input[type=text]{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);font-family:inherit;font-size:1.05em;text-align:center}
+.lbl{display:block;margin:14px 0 6px;color:var(--mut);font-weight:700}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.top .me{display:flex;align-items:center;gap:10px;padding:8px 14px}
+.top .me b{font-size:1.15em}.top .sp{flex:1}
+.ic{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px var(--line);font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.ch{position:relative;padding:16px;border-radius:20px;text-align:right;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));box-shadow:inset 0 0 0 1px var(--line);min-height:150px;overflow:hidden}
+.ch .n{font-size:.85em;color:var(--gold);font-weight:800}
+.ch h3{font-size:1.25em;margin:2px 0}
+.ch p{color:var(--mut);font-size:.9em;line-height:1.6}
+.ch .st{position:absolute;bottom:12px;left:14px;letter-spacing:2px;font-size:18px}
+.ch.lk{opacity:.45}
+.ch .art{position:absolute;inset:auto -20px -30px auto;width:120px;height:120px;opacity:.18}
+.ch.feat{grid-column:1/-1;min-height:120px;background:linear-gradient(120deg,rgba(77,225,255,.16),rgba(123,108,255,.12),rgba(255,92,138,.12))}
+.sec-h{margin:22px 0 10px;font-size:1.1em;color:var(--mut)}
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10;display:none}
+#hud.on{display:block}
+#hud>*{pointer-events:auto}
+.hbar{position:absolute;top:10px;right:10px;left:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{background:rgba(12,10,20,.78);border:1px solid var(--line);border-radius:14px;padding:6px 12px;font-weight:700;display:flex;align-items:center;gap:8px;backdrop-filter:blur(6px)}
+.en{width:110px;height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}
+.en i{display:block;height:100%;background:linear-gradient(90deg,#4de1ff,#7b6cff);width:100%}
+#scope{position:absolute;top:64px;right:10px;width:250px;padding:8px 10px}
+#scope canvas{width:100%;height:70px}
+#scope .r{display:flex;justify-content:space-between;font-size:.82em;color:var(--mut)}
+#scope .r b{color:var(--ink)}
+#ctrl{position:absolute;bottom:12px;left:12px;width:300px;padding:12px}
+#ctrl .row{display:flex;align-items:center;gap:8px;margin:4px 0}
+#ctrl .row label{font-weight:800;font-size:.9em;min-width:44px}
+input[type=range]{flex:1;accent-color:var(--cy);direction:ltr}
+.amps{display:flex;gap:6px;flex:1}
+.amps button{flex:1;padding:7px 2px;border-radius:12px;background:rgba(255,255,255,.07);font-weight:700;font-size:.82em;box-shadow:inset 0 0 0 1px var(--line)}
+.amps button.on{background:var(--gold);color:#1b1020}
+.fv{font-weight:800;min-width:92px;text-align:center;direction:ltr;font-size:.95em}
+.fine{display:flex;gap:4px}.fine button{padding:4px 8px;border-radius:9px;background:rgba(255,255,255,.08);font-weight:800;direction:ltr;font-size:.8em}
+.lam{font-size:.8em;color:var(--mut);text-align:center}
+.acts{display:flex;gap:8px;margin-top:8px}
+#bPulse{flex:2;padding:14px;font-size:1.1em}
+#bAct{flex:1}
+#say{position:absolute;bottom:14px;right:12px;max-width:min(440px,calc(100vw - 340px));display:none;gap:10px;align-items:flex-end;padding:12px 14px;cursor:pointer}
+#say.on{display:flex;animation:pop .25s}
+#say .bat{flex:0 0 52px;height:52px}
+#say p{line-height:1.7;font-size:.98em}
+#say small{display:block;color:var(--gold);font-weight:800}
+@keyframes pop{from{transform:translateY(12px);opacity:0}}
+#cap{position:absolute;top:66px;left:50%;transform:translateX(-50%);font-size:.85em;color:var(--mut);background:rgba(0,0,0,.45);padding:4px 12px;border-radius:10px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+#joy{position:absolute;bottom:200px;right:24px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 2px var(--line);display:none;touch-action:none}
+#joy i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(255,255,255,.25)}
+body.touch #joy{display:block}
+body.touch #say{bottom:340px}
+.keys{position:absolute;bottom:12px;left:324px;font-size:.78em;color:var(--mut);max-width:330px;line-height:1.7}
+body.touch .keys{display:none}
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(3,2,8,.72);display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
+#modal.on{display:flex}
+#mbox{max-width:560px;width:100%;max-height:92vh;overflow-y:auto;padding:22px;animation:pop .25s}
+#mbox h2{font-size:1.45em;margin-bottom:6px}
+#mbox p{line-height:1.8;color:#ddd6ea}
+.mrow{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.mrow .btn{flex:1}
+.stars{font-size:44px;text-align:center;letter-spacing:6px;margin:6px 0}
+.stars .off{filter:grayscale(1) brightness(.4)}
+.fact{background:rgba(77,225,255,.08);border:1px solid rgba(77,225,255,.25);border-radius:14px;padding:12px 14px;margin-top:12px;line-height:1.8}
+.fact b{color:var(--cy)}
+.big-num{font-size:2.2em;font-weight:900;text-align:center;direction:ltr;color:var(--gold)}
+.form{background:rgba(255,255,255,.05);border-radius:14px;padding:10px 14px;margin:10px 0;line-height:1.9}
+.form .eq{direction:ltr;text-align:center;font-weight:800;font-size:1.15em;color:var(--cy)}
+.fb{border-radius:12px;padding:10px 12px;margin-top:10px;line-height:1.8;display:none}
+.fb.on{display:block}.fb.bad{background:rgba(255,92,138,.12);border:1px solid rgba(255,92,138,.35)}.fb.good{background:rgba(80,220,140,.12);border:1px solid rgba(80,220,140,.35)}
+.spd{display:flex;gap:8px;margin:8px 0}.spd div{flex:1;text-align:center;border-radius:12px;padding:8px;background:rgba(255,255,255,.05);font-size:.9em}.spd b{display:block;direction:ltr;font-size:1.15em}
+.mast .m{margin:10px 0}.mast .m span{display:flex;justify-content:space-between;font-weight:700}
+.mast .m i{display:block;height:10px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden;margin:4px 0}
+.mast .m u{display:block;height:100%;background:linear-gradient(90deg,#4de1ff,#ffc857)}
+.mast .m small{color:var(--mut)}
+.mural{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
+.mural div{aspect-ratio:1;border-radius:12px;background:#2a1d17;box-shadow:inset 0 0 0 1px rgba(255,200,87,.25);display:flex;align-items:center;justify-content:center;padding:6px}
+.mural div.no{background:#141018;box-shadow:inset 0 0 0 1px var(--line)}
+.mural svg{width:100%;height:100%}
+textarea{width:100%;min-height:140px;border-radius:12px;background:rgba(0,0,0,.35);color:var(--ink);border:1px solid var(--line);padding:10px;font-family:inherit;line-height:1.7}
+#labScope{width:100%;height:200px;border-radius:14px;background:#0b0916}
+.lab-v{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.lab-v div{background:rgba(255,255,255,.05);border-radius:12px;padding:8px;text-align:center;font-size:.85em}
+.lab-v b{display:block;font-size:1.2em;direction:ltr}
+.chal{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);margin:6px 0}
+.chal p{flex:1;line-height:1.6}.chal .ok{font-size:22px}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:60;background:#1d1830;border:1px solid var(--gold);padding:10px 18px;border-radius:14px;font-weight:800;animation:pop .25s}
+@media (max-width:760px){
+ #scope{width:170px;top:104px;padding:6px 8px}#scope canvas{height:40px}#scope .r{font-size:.72em}
+ .hbar{gap:6px}.pill{padding:5px 9px;font-size:.88em}.en{width:70px}
+ #cap{top:auto;bottom:238px;white-space:normal;width:92%;text-align:center}
+ #ctrl{width:auto;right:12px;left:12px;bottom:10px;padding:10px}
+ #say{left:12px;right:192px;max-width:none;top:104px;bottom:auto;padding:8px 10px}
+ #say p{font-size:.82em;line-height:1.55}#say .bat{flex-basis:34px;height:34px}
+ body.touch #say{bottom:auto}
+ #joy{bottom:250px;right:auto;left:18px;width:104px;height:104px}
+ .hbar .pill.hn{display:none}
+}
+@media (prefers-reduced-motion:reduce){.rings i{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<section id="sIntro" class="screen bgcave">
+ <div class="intro glass">
+  <div class="rings"><i></i><i></i><i></i><i></i></div>
+  <h1 class="logo">صدى</h1>
+  <p class="sub" style="font-size:1.15em;font-weight:700;margin-top:4px">سرّ الكهف المظلم</p>
+  <p class="sub" style="margin:10px 0 4px;line-height:1.8">انهار مدخل الكهف وانطفأ المصباح. لا ترى شيئًا… لكنك تستطيع أن <b style="color:var(--cy)">تسمع</b>. أطلق موجات الصوت، واقرأ الصدى، واخرج إلى النور.</p>
+  <span class="lbl">اختر مستكشفك</span>
+  <div class="avs"><button class="av" data-av="👦" aria-label="مستكشف 1">👦</button><button class="av" data-av="👧" aria-label="مستكشف 2">👧</button></div>
+  <span class="lbl">اسمك</span>
+  <input id="inName" type="text" maxlength="16" placeholder="اكتب اسمك">
+  <div style="margin-top:18px"><button id="bStart" class="btn" style="width:100%">ادخل الكهف</button></div>
+  <p id="introErr" class="sub" style="margin-top:8px;color:var(--pk);min-height:1.4em"></p>
+ </div>
+</section>
+
+<section id="sMap" class="screen bgcave">
+ <div class="wrap">
+  <div class="top">
+   <div class="me glass"><span id="mAv" style="font-size:30px"></span><div><b id="mName"></b><div style="color:var(--mut);font-size:.85em" id="mRank"></div></div></div>
+   <div class="sp"></div>
+   <div class="pill" title="النجوم">⭐ <span id="mStars">0</span>/15</div>
+   <div class="pill" title="سلسلة الأيام">🔥 <span id="mStreak">0</span></div>
+   <button class="ic" id="bSnd" aria-label="الصوت">🔊</button>
+   <button class="ic" id="bSet" aria-label="الإعدادات">⚙️</button>
+  </div>
+  <div class="grid" id="chGrid"></div>
+  <h3 class="sec-h">العب وتعلّم أكثر</h3>
+  <div class="grid" id="exGrid"></div>
+ </div>
+</section>
+
+<section id="sLab" class="screen bgcave">
+ <div class="wrap" style="max-width:820px">
+  <div class="top"><button class="btn sec" data-go="map">→ رجوع</button><h2 style="flex:1">🎛️ مختبر الصوت</h2></div>
+  <div class="glass" style="padding:16px">
+   <canvas id="labScope"></canvas>
+   <div class="row" style="display:flex;gap:10px;align-items:center;margin-top:12px"><b>التردد</b><input type="range" id="labF" min="0" max="1000" value="500"><span class="fv" id="labFv"></span></div>
+   <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><b>الشدة</b><div class="amps" id="labA"><button data-a="0">همس</button><button data-a="1" class="on">كلام</button><button data-a="2">صرخة</button></div><button class="btn cy" id="labPlay">▶ اسمع</button></div>
+   <div class="lab-v"><div>الزمن الدوري<b id="lvT"></b></div><div>الطول الموجي في الهواء<b id="lvL"></b></div><div>الطول الموجي في الماء<b id="lvW"></b></div><div>الشدة<b id="lvD"></b></div></div>
+   <p style="color:var(--mut);line-height:1.8;font-size:.92em">الموجة على الشاشة تعرض <b>0.01 ثانية</b> فقط. كلما زاد التردد تزاحمت القمم وقصر الطول الموجي (λ = v ÷ f). وكلما زادت الشدة زاد ارتفاع الموجة (السعة) والطاقة التي تحملها.</p>
+   <h3 style="margin-top:12px">تحديات المختبر</h3>
+   <div id="labCh"></div>
+  </div>
+ </div>
+</section>
+
+<section id="sLog" class="screen bgcave">
+ <div class="wrap" style="max-width:820px">
+  <div class="top"><button class="btn sec" data-go="map">→ رجوع</button><h2 style="flex:1">📓 سجل العالِم</h2></div>
+  <div class="glass" style="padding:16px">
+   <h3>مهاراتي العلمية</h3>
+   <p style="color:var(--mut);font-size:.9em">تُحسب من طريقة لعبك: دقة الجسور من أول محاولة، وعدد المحاولات مع البلورات، وهل أيقظت الخفافيش، وما اكتشفته بالترددات.</p>
+   <div class="mast" id="mast"></div>
+   <h3 style="margin-top:14px">لوحة النقوش القديمة</h3>
+   <div class="mural" id="mural"></div>
+   <p id="muralTxt" style="color:var(--mut);line-height:1.8"></p>
+   <h3 style="margin-top:14px">تقرير للمعلم/ة</h3>
+   <textarea id="rep" readonly></textarea>
+   <div class="mrow"><button class="btn sec" id="bCopy">📋 نسخ التقرير</button></div>
+  </div>
+ </div>
+</section>
+
+<div id="hud">
+ <div class="hbar">
+  <button class="ic" id="bMenu" aria-label="القائمة">☰</button>
+  <div class="pill"><span id="hName"></span></div>
+  <div class="pill" id="hHearts" aria-label="المحاولات"></div>
+  <div class="pill">⚡<div class="en"><i id="hEn"></i></div></div>
+  <div class="pill hn" id="hInfo"></div>
+  <div style="flex:1"></div>
+  <div class="pill" id="hFrag" title="النقش">🪨</div>
+  <button class="ic" id="bHint" aria-label="تلميح">💡</button>
+ </div>
+ <div id="scope" class="glass">
+  <div class="r"><span>راسم الموجات</span><span id="scMed">هواء · 343 م/ث</span></div>
+  <canvas id="scv" width="500" height="140"></canvas>
+  <div class="r"><span>زمن الصدى</span><b id="scT">—</b></div>
+ </div>
+ <div id="cap"></div>
+ <div id="ctrl" class="glass">
+  <div class="row"><label>التردد</label><input type="range" id="fR" min="0" max="1000"><span class="fv" id="fV"></span></div>
+  <div class="row" style="justify-content:space-between"><div class="fine"><button data-df="-50">−50</button><button data-df="-5">−5</button><button data-df="5">+5</button><button data-df="50">+50</button></div><span class="lam" id="lamV"></span></div>
+  <div class="row"><label>الشدة</label><div class="amps" id="ampB"><button data-a="0">همس<br><small>40 dB</small></button><button data-a="1">كلام<br><small>70 dB</small></button><button data-a="2">صرخة<br><small>100 dB</small></button></div></div>
+  <div class="acts"><button class="btn cy" id="bPulse">〰️ أطلق نبضة</button><button class="btn sec" id="bAct">✋ تفاعل</button></div>
+ </div>
+ <div class="keys" id="keys"><b>التحكم:</b> الأسهم أو WASD للحركة · <b>مسافة</b> نبضة · <b>F</b> أو <b>Enter</b> تفاعل · <b>Q / E</b> خفض ورفع التردد · <b>1 2 3</b> الشدة · <b>H</b> تلميح</div>
+ <div id="joy"><i></i></div>
+ <div id="say" class="glass"><svg class="bat" viewBox="0 0 64 64"><defs><radialGradient id="bg1" cx=".5" cy=".4"><stop offset="0" stop-color="#8a7bd8"/><stop offset="1" stop-color="#3b2f72"/></radialGradient></defs><path d="M32 22c-6 0-10 5-10 11 0 7 4 13 10 13s10-6 10-13c0-6-4-11-10-11z" fill="url(#bg1)"/><path d="M24 24l-3-9 7 6M40 24l3-9-7 6" fill="#3b2f72"/><path d="M22 32C14 26 6 28 2 34c5-1 8 1 9 5 2-3 5-3 7 0 1-3 3-5 4-7zM42 32c8-6 16-4 20 2-5-1-8 1-9 5-2-3-5-3-7 0-1-3-3-5-4-7z" fill="#5a4aa8"/><circle cx="28" cy="31" r="3.2" fill="#fff"/><circle cx="36" cy="31" r="3.2" fill="#fff"/><circle cx="28.6" cy="31.5" r="1.6" fill="#1b1030"/><circle cx="36.6" cy="31.5" r="1.6" fill="#1b1030"/><path d="M29 38q3 2 6 0" stroke="#ffc857" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><div><small>رنين</small><p id="sayT"></p></div></div>
+</div>
+
+<div id="modal"><div id="mbox" class="glass"></div></div>
+<script>
+const MAPS=[["##############################", "#S...#.......####.....#......#", "#.##.#.#####.####.###.#.####.#", "#.#..#.#...#......#.#...#..#.#", "#.#.##.#.#.########.#####.##.#", "#.#....#.#..........#.....#..#", "#.######.##########.#.###.#.##", "#....K.#..........#.#.#H#.#..#", "######.#.########.#.#.#.#.##.#", "#......#.#......#.#...#.#....#", "#.######.#.####.#.#####.####.#", "#.#......#.#..#.#.....#....#.#", "#.#.######.#.##.#####.####.#.#", "#.#........#....#...#....#.#.#", "#.##########.####.#.####.#.#.#", "#............#....#......#..E#", "##############################"], ["##############################", "#S.......#########...........#", "#........#########.#########.#", "#...K....GGG######.#.......#.#", "#........##.######.#.#####.#.#", "##########..######...#...#.#.#", "#..........#######.###.#.#.#.#", "#.#######..........#...#...#.#", "#.#.....###########.#######..#", "#.#.###.#########...#.....##.#", "#...#H#.#########.###.###.##F#", "#.###.#.....K.....GGGGG#######", "#.....################.#######", "#.####################.#######", "#...................#........#", "###########################.E#", "##############################"], ["##############################", "#S..K..#.......B.......#.....#", "#......#.#############.#.###.#", "#####..#.#...T.....T.#.#.#H#.#", "#......#.#.#########.#.#.#r#.#", "#.######.#.#.......#.#.#.#.#.#", "#.#....B.#.#.#####.#.#...#.#.#", "#.#.######.#.#...#.#.#####.#.#", "#.#........#.#.B.#.#.......#.#", "#.##########.#...#.#########.#", "#............#.#.#...K.......#", "############.#.#.#####.#######", "#..........T.#.#.....#.......#", "#.##########.#.#####.#######.#", "#.....B......#.....#.........#", "################.#####.###..E#", "##############################"], ["##############################", "#S......R#..........#........#", "#........#.########.#.######.#", "#...K....a.#......#.#.#....#.#", "#........#.#.####.#...#.##.#.#", "##########.#.#..#.#####.#..#.#", "#..........#.#..#.......#.##.#", "#.##########.#.##########.#..#", "#............#..........#.#.##", "###########b##.########.#.#..#", "#.........#..#.#......#.#.##.#", "#.#######.#..#.#.####.#.#..#.#", "#.#.....#.#..#.#.#H.#.#.##.#.#", "#.#.###.#.#..#...#..#.#....#.#", "#...#...#.#..#####.##.####c#.#", "#####.#...#.........#......#E#", "##############################"], ["##############################", "#S......######################", "#.......######################", "#...K...WWWWWWWWW#############", "#.......########.#############", "################.#############", "################......########", "#####################.########", "#####.....F....K......########", "##########G###################", "##########G###################", "##########G###################", "##########G..............a..##", "###############H###########.##", "###########################.##", "###########################.E#", "##############################"]];
+'use strict';
+/* ===================== DATA ===================== */
+const TILE_M=2, V_AIR=343, V_WATER=1480;
+const AMP=[{n:'همس',db:40,r:5,c:1,g:.07},{n:'كلام',db:70,r:10,c:2,g:.15},{n:'صرخة',db:100,r:17,c:4,g:.26}];
+const FMIN=100,FMAX=2000;
+const ART={ // original petroglyph-style line drawings
+ ibex:'M14 46l4-12 10-2 14 0 4-6 2 8-4 4 0 8M20 34l-2 12M38 34l2 12M44 26c-2-8-8-12-14-12M46 26c0-8-4-14-10-16',
+ camel:'M10 46l4-14 6-4 4-8 6 6 6-6 6 8 6 2 2-8 4-2 0 6-4 6-2 14M16 32l-2 14M44 32l2 14',
+ hunter:'M30 12a4 4 0 1 0 .1 0M30 16v16l-8 14M30 32l8 14M30 22l-10 4M30 22l12-6M42 10l2 14',
+ sun:'M32 32m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M32 14v-6M32 56v-6M14 32H8M56 32h-6M19 19l-4-4M49 49l-4-4M45 19l4-4M15 49l4-4',
+ hands:'M20 50V30l-4-10M20 30l-2-14M20 30l2-15M20 30l5-13M20 34l8-6M44 50V30l4-10M44 30l2-14M44 30l-2-15M44 30l-5-13M44 34l-8-6'
+};
+const ARTK=['hunter','ibex','camel','hands','sun'];
+const LEVELS=[
+ {name:'مدخل الكهف',skill:'الانعكاس والصدى',k:'reflect',
+  desc:'الصوت ينعكس عن الجدران. ارسم خريطة الكهف بأذنيك.',
+  fact:'<b>الصدى</b> صوت ينعكس عن سطح صلب ويعود إليك. الخفافيش والدلافين تستخدمه لترى في الظلام، وهذا ما يسمى <b>تحديد الموقع بالصدى</b>. والسفن تستخدم الفكرة نفسها في جهاز السونار.',
+  art:'كانت أول قطعة نقش لصياد يحمل قوسه. يبدو أن أناسًا عاشوا قرب هذا الكهف قبل آلاف السنين.',
+  tips:{start:['أنا رنين! أنا خفاش، وأرى بأذنيّ لا بعينيّ. الكهف مظلم تمامًا، فأطلق نبضة صوت (زر النبضة أو مفتاح المسافة) وراقب أين يرتد الصوت.','كل جدار يعكس الصوت فيلمع لحظة. تحرك وأطلق النبضات لترسم خريطة الطريق إلى الضوء.'],
+   pulse3:'رائع! لاحظ راسم الموجات: النبضة تخرج، ثم يعود الصدى بعد زمن قصير. كلما كان الجدار أبعد تأخر الصدى.',
+   H:'على أحد الجدران شيء غريب… النقوش الدقيقة لا تظهر بالموجات الطويلة. جرّب رفع التردد فوق 1200 هرتز ثم أطلق نبضة قرب الجدار.',
+   K:'هذا فانوس استراحة. عندما تلمسه يُشحن صوتك وتبدأ من هنا إذا تعثرت.'},
+  hints:['أطلق نبضات متكررة وأنت تمشي، فالخريطة تبقى ظاهرة بعض الوقت.','ارفع التردد إلى أكثر من 1200 هرتز قرب الجدران لتكشف النقش، ثم قف بجانبه واضغط تفاعل.','المخرج في الركن السفلي الأيسر من الكهف.']},
+ {name:'هوّة الصدى',skill:'الصدى والمسافة',k:'dist',
+  desc:'قِس عرض الهوّة بزمن الصدى، وابنِ جسرًا بالطول الصحيح.',
+  fact:'سرعة الصوت في الهواء نحو <b>343 م/ث</b>. الصدى يقطع المسافة <b>ذهابًا وإيابًا</b>، لذلك: <b>المسافة = السرعة × الزمن ÷ 2</b>. هكذا تقيس السفن عمق البحر، والأطباء يرون الأجنّة بالموجات فوق الصوتية.',
+  art:'قطعة ثانية: وعل بقرنين طويلين، من أشهر رسوم الصخور في الجزيرة العربية.',
+  tips:{start:['أمامنا هوّات عميقة! لا يمكن القفز فوقها. قف على حافة الهوّة ووجهك نحو الجدار المقابل، ثم أطلق نبضة.'],
+   G:'هذه هوّة. قف على الحافة متجهًا نحوها، وأطلق نبضة لتقيس زمن الصدى، ثم اضغط تفاعل لتبني الجسر.',
+   H:'هناك نقش في هذه القاعة. التردد العالي يكشف التفاصيل.'},
+  hints:['الصدى يقطع المسافة مرتين: إلى الجدار ثم عائدًا إليك.','المسافة = 343 × زمن الصدى ÷ 2. مثلًا: 0.035 ث ← 343 × 0.035 ÷ 2 ≈ 6 م.','الجسر الثاني أطول من الأول. أعد القياس من الحافة نفسها قبل البناء.']},
+ {name:'ممر الخفافيش',skill:'الشدة والطاقة',k:'amp',
+  desc:'الصوت العالي يحمل طاقة أكبر… وقد يوقظ ما لا تريد إيقاظه.',
+  fact:'<b>شدة الصوت</b> تقاس بالديسيبل (dB). كل زيادة 10 dB تعني طاقة أكبر بعشر مرات تقريبًا! الصرخة (100 dB) تحمل طاقة أكبر من الهمس (40 dB) بمليون مرة، لذلك تصل أبعد وتهز الصخور، وتؤذي الأذن إذا طال التعرض لها.',
+  art:'قطعة ثالثة: جمل يسير في قافلة. رفيق الإنسان في الصحراء منذ القدم.',
+  tips:{start:['شششش… هذا ممر أقاربي الخفافيش وهم نائمون. الصوت العالي يحمل طاقة كبيرة: يوقظهم ويهز الصخور المعلّقة.','اختر الشدة بعناية: الهمس قصير المدى لكنه آمن، والصرخة تصل بعيدًا لكنها خطرة هنا.'],
+   B:'خفافيش نائمة قريبة! استخدم الهمس (40 dB) قربها.',
+   T:'صواعد معلّقة هشة فوقنا. الصوت القوي قد يُسقطها!',
+   r:'هل لاحظت؟ هذا الجدار مجوّف! الترددات المنخفضة (موجات طويلة) تنفذ من العوائق وتلتف حولها. جرّب ترددًا أقل من 250 هرتز.',
+   H:'النقش هنا خلف جدار مجوّف، ابحث عنه بالترددات المنخفضة أولًا.'},
+  hints:['قرب الخفافيش استخدم الهمس فقط، وأطلق عدة نبضات قصيرة بدل صرخة واحدة.','أي نبضة بشدة كلام أو صرخة تصل إلى الصواعد قد تسقطها. ابتعد عنها أو اهمس.','في الركن العلوي الأيسر جدار مجوّف يخفي النقش. أطلق نبضة بتردد أقل من 250 هرتز بجانبه.']},
+ {name:'قاعة البلورات',skill:'التردد والرنين',k:'res',
+  desc:'كل بلورة تهتز بترددها الخاص. اعثر عليه لتتحطم.',
+  fact:'لكل جسم <b>تردد طبيعي</b>. عندما يصله صوت بالتردد نفسه يهتز بقوة متزايدة، وهذا هو <b>الرنين</b>. والبلورة الأطول تهتز أبطأ: إذا تضاعف الطول انخفض التردد إلى النصف (تناسب عكسي)، مثل أوتار العود وأنابيب الأرغن.',
+  art:'قطعة رابعة: أيادٍ مفتوحة مرسومة على الصخر، كأنها تحية من الماضي.',
+  tips:{start:['بلورات الكهف تسد الطريق. كل بلورة لها تردد طبيعي، وإذا أطلقت نبضة بالتردد نفسه تتحطم بالرنين!','عند المدخل بلورة مرجعية طولها 40 سم وترددها 440 هرتز. استخدمها لتستنتج ترددات البلورات الأخرى.'],
+   a:'انظر إلى طول البلورة. البلورة الأقصر تهتز أسرع، أي بتردد أعلى.',
+   H:'نقش آخر! لا تنسَ التردد العالي.'},
+  hints:['التردد × الطول ثابت تقريبًا: 440 × 40 = 17600. اقسم 17600 على طول البلورة.','البلورة 20 سم نصف المرجعية ← ضعف التردد. والبلورة 80 سم ضعفها ← نصف التردد.','للبلورة 55 سم: 17600 ÷ 55 = 320 هرتز. استخدم أزرار +5 و−5 للضبط الدقيق.']},
+ {name:'البحيرة الجوفية',skill:'سرعة الصوت في الأوساط',k:'med',
+  desc:'الصوت في الماء أسرع منه في الهواء. هل تذكرت ذلك؟',
+  fact:'سرعة الصوت تعتمد على <b>الوسط</b>: نحو 343 م/ث في الهواء، و1480 م/ث في الماء، وأكثر من 5000 م/ث في الصخر والحديد. والصوت لا ينتقل في الفراغ أبدًا، لذلك الفضاء صامت.',
+  art:'القطعة الأخيرة: شمس تشرق فوق الصخور. اكتملت اللوحة: قصة أناس عاشوا هنا، اصطادوا ورعوا الإبل، وتركوا أيديهم على الجدار قبل أن يخرجوا إلى الشمس… مثلك تمامًا.',
+  tips:{start:['بحيرة جوفية تسد الطريق! جهازك يعمل تحت الماء أيضًا: قف على الحافة متجهًا نحو الماء وأطلق نبضة.','تذكر: الموجة هنا تسير في الماء لا في الهواء.'],
+   W:'الماء أمامك. الصوت ينتقل فيه أسرع بأكثر من 4 مرات من الهواء! انتبه أي سرعة تستخدم.',
+   G:'هوّة أخرى، لكن هذه في الهواء.',
+   a:'بلورة طولها 32 سم. تذكر قاعدة الطول والتردد.'},
+  hints:['في الماء: المسافة = 1480 × الزمن ÷ 2.','في الهوّة الهوائية عُد إلى 343 م/ث.','البلورة 32 سم: 17600 ÷ 32 = 550 هرتز.']}
+];
+const CRY={4:{a:{L:20},b:{L:80},c:{L:55}},5:{a:{L:32}}};
+const SKILLS=[['reflect','الانعكاس والصدى'],['dist','الصدى والمسافة'],['amp','الشدة والطاقة'],['res','التردد والرنين والطول الموجي'],['med','سرعة الصوت في الأوساط']];
+const RANKS=['مستكشف مبتدئ','قارئ الصدى','سيد الموجات','حارس الكهف','أسطورة الصدى'];
+/* ===================== SAVE ===================== */
+const KEY='sada_save_v1';
+function blank(){return{name:'',av:'',lv:{},frags:{},ev:{bAir:[],bWater:[],cry:[],wakes:0,whisper:0,glyph:0,hollow:0,lab:{},pulses:0},daily:{},streak:0,lastDay:'',set:{snd:true,motion:true,big:false}}}
+let save=blank();
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.name)save=Object.assign(blank(),s,{ev:Object.assign(blank().ev,s.ev||{}),set:Object.assign(blank().set,s.set||{})})}catch(e){}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=(v,d=1)=>(+v).toFixed(d);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function totalStars(){let s=0;for(const k in save.lv)s+=(save.lv[k].stars||[]).filter(Boolean).length;return s}
+function unlocked(i){return i===0||!!(save.lv[i]&&save.lv[i].done)}
+/* ===================== MASTERY ===================== */
+function mastery(){
+ const e=save.ev,avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,lv=i=>save.lv[i]&&save.lv[i].done;
+ const m={};
+ m.reflect=lv(1)?Math.min(100,60+(save.frags[1]?20:0)+(lv(2)?20:0)):(e.pulses>3?20:0);
+ const d=avg(e.bAir);m.dist=d==null?0:Math.round(d);
+ m.amp=lv(3)?clamp(100-e.wakes*15+Math.min(e.whisper,4)*0,20,100):(e.wakes?clamp(40-e.wakes*5,10,40):0);
+ const c=avg(e.cry);m.res=c==null?0:Math.round(c*0.75+Math.min(25,(e.glyph*4)+(e.hollow?5:0)+Object.keys(e.lab).length*4));
+ const w=avg(e.bWater);m.med=w==null?0:Math.round(w);
+ for(const k in m)m[k]=clamp(Math.round(m[k]),0,100);
+ return m;
+}
+function evidence(k){const e=save.ev;return{
+ reflect:`أكمل مدخل الكهف${save.frags[1]?' ووجد النقش':''} · ${e.pulses} نبضة في المجموع`,
+ dist:e.bAir.length?`${e.bAir.length} جسر هوائي · أول محاولة صحيحة في ${e.bAir.filter(x=>x===100).length}`:'لم يبنِ جسرًا بعد',
+ amp:save.lv[3]&&save.lv[3].done?`أيقظ الخفافيش أو أسقط الصواعد ${e.wakes} مرة`:(e.wakes?`أيقظ الخفافيش ${e.wakes} مرة`:'لم يصل إلى ممر الخفافيش بعد'),
+ res:e.cry.length?`${e.cry.length} بلورة · ${e.glyph} نقش بالتردد العالي${e.hollow?' · وجد الجدار المجوّف':''} · ${Object.keys(e.lab).length}/3 تحديات مختبر`:'لم يحطم بلورة بعد',
+ med:e.bWater.length?`جسر الماء: ${e.bWater.map(x=>x+'٪').join('، ')}`:'لم يصل إلى البحيرة بعد'}[k]}
+/* ===================== AUDIO ===================== */
+let AC=null,master=null;
+function audio(){if(AC)return AC;try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.9;master.connect(AC.destination)}catch(e){}return AC}
+function tone(f,dur,g,type='sine',when=0,slide=0){if(!save.set.snd||!audio())return;const t=AC.currentTime+when,o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f*slide),t+dur);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.012);v.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(v);v.connect(master);o.start(t);o.stop(t+dur+.05)}
+function noise(dur,g,fq=1200,q=1,when=0){if(!save.set.snd||!audio())return;const t=AC.currentTime+when,n=AC.sampleRate*dur,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=fq;f.Q.value=q;const v=AC.createGain();v.gain.value=g;s.connect(f);f.connect(v);v.connect(master);s.start(t)}
+const SFX={
+ pulse(f,a,echo){tone(f,.22,AMP[a].g);if(echo!=null)tone(f,.18,AMP[a].g*.35,'sine',clamp(echo*10,.12,.9))},
+ crystal(f,v){tone(f,.5,.05+.12*v,'triangle')},
+ shatter(f){noise(.5,.5,4000,.7);[1,1.5,2,3].forEach((m,i)=>tone(f*m,.7,.06,'sine',i*.05))},
+ bats(){for(let i=0;i<10;i++)tone(3000+Math.random()*2500,.05,.05,'square',i*.05,1.4);noise(.7,.25,2500,2)},
+ rock(){noise(.6,.7,180,.8);tone(80,.4,.25,'sine',0,.5)},
+ bridge(){for(let i=0;i<6;i++)tone(220+i*30,.08,.12,'triangle',i*.09)},
+ good(){[523,659,784,1046].forEach((f,i)=>tone(f,.25,.1,'sine',i*.08))},
+ bad(){tone(200,.25,.15,'sawtooth',0,.6)},
+ collect(){[784,988,1175,1568].forEach((f,i)=>tone(f,.35,.09,'triangle',i*.07))},
+ hurt(){tone(110,.35,.3,'sawtooth',0,.4);noise(.3,.3,400)},
+ step(){},
+ drip(){tone(1400+Math.random()*600,.12,.03,'sine',0,.45)},
+ win(){[392,523,659,784,1046,1318].forEach((f,i)=>tone(f,.5,.1,'triangle',i*.1))}
+};
+/* ===================== UI HELPERS ===================== */
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('hud').classList.toggle('on',id==='play');if(id!=='play')running=false}
+function modal(html,cls){$('mbox').innerHTML=html;$('modal').classList.add('on');paused=true}
+function closeModal(){$('modal').classList.remove('on');paused=false}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+let sayQ=[],sayTimer=0;
+function say(t,urgent){if(urgent){sayQ=[t];sayTimer=0}else sayQ.push(t);if(!$('say').classList.contains('on'))nextSay()}
+function nextSay(){const t=sayQ.shift();if(!t){$('say').classList.remove('on');return}$('sayT').textContent=t;$('say').classList.add('on');sayTimer=Math.max(4.5,t.length*.075)}
+$('say').onclick=()=>nextSay();
+function caption(t){const c=$('cap');c.textContent=t;c.style.opacity=1;clearTimeout(caption.h);caption.h=setTimeout(()=>c.style.opacity=0,2200)}
+const fToR=f=>Math.round(Math.log(f/FMIN)/Math.log(FMAX/FMIN)*1000);
+const rToF=r=>Math.round(FMIN*Math.pow(FMAX/FMIN,r/1000));
+function artSvg(k,c='#ffc857'){return`<svg viewBox="0 0 64 64"><path d="${ART[k]}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
+/* ===================== LEVEL RUNTIME ===================== */
+let G=null,running=false,paused=false;
+const cv=$('cv'),cx=cv.getContext('2d');
+let DPR=1,VW=0,VH=0,TS=48;
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR;TS=clamp(Math.min(VW/15,VH/9.5),34,66)}
+addEventListener('resize',resize);resize();
+const BLOCK_WALK=c=>'#GWabcHRX'.includes(c);
+function blocksRay(c,f){if(c==='r')return f>250;return '#abcHRX'.includes(c)}
+function makeDaily(seed){
+ let s=seed;const rnd=()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff};
+ const w=3+Math.floor(rnd()*5),m=4+Math.floor(rnd()*6),Ls=[16,22,25,50,64,80,110],L=Ls[Math.floor(rnd()*Ls.length)];
+ const W=27,H=15,g=Array.from({length:H},()=>Array(W).fill('#'));
+ const set=(x,y,c)=>{g[y][x]=c};
+ for(let y=1;y<=4;y++)for(let x=1;x<=6;x++)set(x,y,'.');set(2,2,'S');set(4,4,'K');set(1,4,'F');
+ for(let x=7;x<7+w;x++)set(x,2,'G');const c1=6+w;
+ for(let y=3;y<=6;y++)set(c1,y,'.');for(let x=c1;x<=24;x++)set(x,6,'.');set(19,6,'a');set(16,5,'F');
+ for(let y=7;y<=8;y++)set(24,y,'.');set(23,8,'.');
+ for(let x=23-m;x<=22;x++)set(x,8,'W');const c2=23-m;
+ for(let y=9;y<=12;y++)set(c2,y,'.');for(let x=c2;x<=24;x++)set(x,12,'.');set(24,12,'E');
+ set(c2-1,10,'H');
+ return{grid:g.map(r=>r.join('')),cry:{a:{L}},w,m,L};
+}
+function startLevel(idx,daily){
+ const L=daily?null:LEVELS[idx];
+ let rows,cry;
+ if(daily){const d=makeDaily(+today().replace(/-/g,''));rows=d.grid;cry=d.cry}
+ else{rows=MAPS[idx];cry=CRY[idx+1]||{}}
+ const H=rows.length,W=rows[0].length,grid=rows.map(r=>r.split(''));
+ let sx=1,sy=1;const crys={},roosts=[],stal=[];
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=grid[y][x];if(c==='S'){sx=x;sy=y;grid[y][x]='.'}
+  if('abc'.includes(c)){const L0=(cry[c]||{L:40}).L;crys[x+','+y]={id:c,L:L0,f:Math.round(17600/L0),tries:0,vib:0,lastP:-1}}
+  if(c==='R')crys[x+','+y]={id:'R',L:40,f:440,ref:1,vib:0}
+  if(c==='B')roosts.push({x,y,awake:0,safe:false});if(c==='T')stal.push({x,y,fall:0})}
+ G={idx,daily:!!daily,L,W,H,grid,rev:new Float32Array(W*H),seen:new Uint8Array(W*H),hue:new Float32Array(W*H),glyph:{},hollow:{},
+  x:sx+.5,y:sy+.5,face:[1,0],cp:{x:sx+.5,y:sy+.5},hearts:3,energy:30,pulses:[],parts:[],floats:[],pcount:0,hints:0,lost:false,
+  t:0,frag:false,crys,roosts,stal,bridges:{},echo:null,tips:new Set(),f:save._f||600,amp:1,hurtT:0,shake:0,fall:[],done:false,bat:{x:sx+.5,y:sy+.5},bridgeTries:{},walkT:0,regen:0,startT:performance.now()};
+ show('play');running=true;paused=false;
+ $('hName').textContent=daily?'⚡ تحدي اليوم':(idx+1)+'. '+L.name;
+ $('hInfo').textContent=daily?'الكهف يتغير كل يوم':L.skill;
+ syncCtrl();hudUpdate();sayQ=[];$('say').classList.remove('on');
+ if(daily)say('كهف اليوم جديد تمامًا: هوّة وبلورة وبحيرة بمقاسات مختلفة عن الأمس. أسرع وأدق مستكشف يفوز!');
+ else L.tips.start.forEach(t=>say(t));
+ last=performance.now();requestAnimationFrame(loop);
+}
+function syncCtrl(){$('fR').value=fToR(G.f);$('fV').textContent=G.f+' هرتز';$('lamV').textContent='λ = '+fmt(V_AIR/G.f,2)+' م';document.querySelectorAll('#ampB button').forEach(b=>b.classList.toggle('on',+b.dataset.a===G.amp))}
+function hudUpdate(){
+ $('hHearts').innerHTML=[0,1,2].map(i=>`<span style="opacity:${i<G.hearts?1:.2}">💜</span>`).join('');
+ $('hEn').style.width=(G.energy/30*100)+'%';
+ $('hFrag').style.opacity=G.frag?1:.3;$('hFrag').textContent=G.frag?'🪨✨':'🪨';
+}
+/* ---------- input ---------- */
+const keys={};let joy={x:0,y:0};
+addEventListener('keydown',e=>{
+ if($('modal').classList.contains('on')){if(e.key==='Escape'&&!$('mbox').dataset.lock)closeModal();return}
+ if(!running)return;const k=e.key.toLowerCase();keys[k]=true;
+ if(k===' '){e.preventDefault();pulse()}
+ if(k==='f'||k==='enter'){e.preventDefault();interact()}
+ if(k==='q')setF(G.f*0.97);if(k==='e')setF(G.f/0.97);
+ if(k==='1'||k==='2'||k==='3'){G.amp=+k-1;syncCtrl()}
+ if(k==='h')hint();
+ if(['arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
+});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+function setF(f){G.f=clamp(Math.round(f),FMIN,FMAX);save._f=G.f;syncCtrl()}
+$('fR').oninput=e=>setF(rToF(+e.target.value));
+document.querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>setF(G.f+ +b.dataset.df));
+document.querySelectorAll('#ampB button').forEach(b=>b.onclick=()=>{G.amp=+b.dataset.a;syncCtrl()});
+$('bPulse').onclick=()=>pulse();$('bAct').onclick=()=>interact();$('bHint').onclick=()=>hint();
+$('bMenu').onclick=()=>pauseMenu();
+(function(){const j=$('joy'),n=j.querySelector('i');let id=null;
+ const mv=e=>{const r=j.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),m=r.width/2,l=Math.hypot(dx,dy),s=l>m?m/l:1;joy={x:dx*s/m,y:dy*s/m};n.style.transform=`translate(${dx*s}px,${dy*s}px)`};
+ j.addEventListener('pointerdown',e=>{id=e.pointerId;try{j.setPointerCapture(id)}catch(_){}mv(e)});
+ j.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});
+ const up=()=>{id=null;joy={x:0,y:0};n.style.transform=''};j.addEventListener('pointerup',up);j.addEventListener('pointercancel',up);
+})();
+addEventListener('touchstart',()=>document.body.classList.add('touch'),{once:true,passive:true});
+/* ---------- pulse & echo ---------- */
+function cell(x,y){return(x<0||y<0||x>=G.W||y>=G.H)?'#':G.grid[y][x]}
+function measure(){
+ const tx=Math.floor(G.x),ty=Math.floor(G.y),[dx,dy]=G.face;let k=1,first=cell(tx+dx,ty+dy);
+ while(k<40){const c=cell(tx+dx*k,ty+dy*k);if(blocksRay(c,G.f))break;k++}
+ const n=k-1,d=Math.max(.5,n*TILE_M),water=first==='W',v=water?V_WATER:V_AIR;
+ return{tx,ty,face:[dx,dy],n,d,v,water,t:2*d/v,first,time:G.t};
+}
+function pulse(){
+ if(!G||paused||G.hurtT>0||G.done)return;audio();
+ const a=AMP[G.amp];if(G.energy<a.c){caption('⚡ الطاقة لا تكفي… انتظر قليلًا أو اختر شدة أقل');SFX.bad();return}
+ G.energy-=a.c;G.pcount++;save.ev.pulses++;
+ const range=a.r*(G.f<300?1.3:1),f=G.f,P={x:G.x,y:G.y,f,amp:G.amp,range,t:0,cells:[],hits:[],ev:[],id:G.pcount};
+ const best=new Map();const evSeen=new Set();
+ const N=300;for(let i=0;i<N;i++){const an=i/N*Math.PI*2,ca=Math.cos(an),sa=Math.sin(an);let d=0;
+  while(d<range){d+=.06;const px=G.x+ca*d,py=G.y+sa*d,ix=Math.floor(px),iy=Math.floor(py),c=cell(ix,iy),key=iy*G.W+ix;
+   if(ix<0||iy<0||ix>=G.W||iy>=G.H)break;
+   if(!best.has(key)||best.get(key)>d)best.set(key,d);
+   const k2=ix+','+iy;
+   if(('BT'.includes(c)||c==='r')&&!evSeen.has(k2)){evSeen.add(k2);P.ev.push({k:c,x:ix,y:iy,d})}
+   if(blocksRay(c,f)){P.hits.push({x:px,y:py,d});if(!evSeen.has(k2)&&('abcHR'.includes(c))){evSeen.add(k2);P.ev.push({k:c,x:ix,y:iy,d})}break}
+   if(c==='r'&&!evSeen.has(k2+'h')){evSeen.add(k2+'h')}
+  }}
+ for(const[k,d]of best)P.cells.push([k,d]);P.cells.sort((a,b)=>a[1]-b[1]);P.ev.sort((a,b)=>a.d-b.d);P.ci=0;P.ei=0;P.hi=0;P.hits.sort((a,b)=>a.d-b.d);
+ G.pulses.push(P);
+ G.echo=measure();
+ SFX.pulse(f,G.amp,G.echo.t);
+ caption(`🔊 نبضة ${f} هرتز · ${a.db} dB ← صدى بعد ${fmt(G.echo.t,4)} ث`);
+ drawScope();hudUpdate();
+ if(!G.daily&&G.idx===0&&G.pcount===3)say(G.L.tips.pulse3);
+}
+function hue(f){return 300-Math.log(f/FMIN)/Math.log(FMAX/FMIN)*300} // low=magenta/red(300→)… we map: low f warm
+function fHue(f){const t=Math.log(f/FMIN)/Math.log(FMAX/FMIN);return 20+t*230} // 20 (orange) → 250 (violet-blue)
+function handleEvent(P,e){
+ const c=e.k,key=e.x+','+e.y;
+ if(c==='B'){const r=G.roosts.find(r=>r.x===e.x&&r.y===e.y);if(!r||r.awake>0)return;
+  if(P.amp>=1){r.awake=1;save.ev.wakes++;store();SFX.bats();batSwarm(r);setTimeout(()=>hurt('أيقظت الخفافيش! الصوت العالي يحمل طاقة كبيرة. قرب الخفافيش استخدم الهمس (40 dB).'),700)}
+  else if(!r.safe){r.safe=true;save.ev.whisper++;caption('🦇 الخفافيش ما زالت نائمة… أحسنت الهمس')}}
+ else if(c==='T'){const s=G.stal.find(s=>s.x===e.x&&s.y===e.y);if(!s||s.fall)return;
+  if(P.amp>=2||(P.amp===1&&e.d<=4)){s.fall=1;G.grid[e.y][e.x]='X';SFX.rock();G.shake=.5;save.ev.wakes++;store();
+   for(let i=0;i<30;i++)G.parts.push({x:e.x+.5,y:e.y+.5,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*4,life:1,c:'#8a7f75'});
+   if(Math.hypot(G.x-e.x-.5,G.y-e.y-.5)<1.7)setTimeout(()=>hurt('سقطت صاعدة عليك! الاهتزاز القوي من صوتك أسقطها. اهمس قرب الصواعد.'),150);
+   else{caption('🪨 سقطت صاعدة! الصوت القوي هزّها');setTimeout(()=>{if(G&&G.grid[e.y][e.x]==='X'){G.grid[e.y][e.x]='.';}},6000)}}}
+ else if(c==='r'){if(P.f<=250&&!G.hollow[key]){G.hollow[key]=1;if(!save.ev.hollow){save.ev.hollow=1;store()}say(G.L?G.L.tips.r||'جدار مجوّف! الموجات الطويلة نفذت منه.':'جدار مجوّف!',true);toast('🌀 اكتشفت جدارًا مجوّفًا بالموجات الطويلة')}}
+ else if(c==='H'){if(P.f>=1200){if(!G.glyph[key]){G.glyph[key]=1;SFX.collect();caption('✨ نقش قديم! الطول الموجي القصير كشف التفاصيل');say('ظهر نقش قديم! الموجات القصيرة (تردد عالٍ) تكشف التفاصيل الصغيرة. قف بجانبه واضغط تفاعل لتنسخه.',true)}}
+  else if(!G.tips.has('Hlow')){G.tips.add('Hlow');say('شيء ما على هذا الجدار… لكن التفاصيل أدق من طول موجتك ('+fmt(V_AIR/P.f,2)+' م). ارفع التردد فوق 1200 هرتز.',true)}}
+ else if('abcR'.includes(c)){const C=G.crys[key];if(!C)return;
+  const diff=Math.abs(Math.log2(P.f/C.f)),v=clamp(1-diff/0.6,0,1);C.vib=Math.max(C.vib,v*1.2);
+  if(C.ref){SFX.crystal(C.f,v);caption(`💎 البلورة المرجعية: 40 سم · 440 هرتز · اهتزاز ${Math.round(v*100)}%`);return}
+  if(C.lastP!==P.id){C.lastP=P.id;C.tries++}
+  if(diff<0.035){shatter(e.x,e.y,C)}
+  else{SFX.crystal(C.f,v);G.floats.push({x:e.x+.5,y:e.y-.4,t:1.6,txt:Math.round(v*100)+'%'});
+   caption(`💎 بلورة ${C.L} سم · اهتزاز ${Math.round(v*100)}٪ ${v>.85?'— قريب جدًا!':v>.5?'— تقترب':''}`);
+   if(C.tries===3)say('البلورة تهتز أكثر كلما اقتربت من ترددها الطبيعي. تذكر: البلورة المرجعية 40 سم = 440 هرتز، والأطول تهتز أبطأ.',true);
+   if(C.tries===6)say(`فكّر بالتناسب العكسي: التردد × الطول = 440 × 40 = 17600. والبلورة طولها ${C.L} سم.`,true)}}
+}
+function shatter(x,y,C){G.grid[y][x]='.';delete G.crys[x+','+y];SFX.shatter(C.f);G.shake=.35;
+ const sc=C.tries<=2?100:C.tries<=5?75:50;save.ev.cry.push(sc);store();
+ for(let i=0;i<50;i++)G.parts.push({x:x+.5,y:y+.5,vx:(Math.random()-.5)*7,vy:(Math.random()-.5)*7,life:1.2,c:`hsl(${180+Math.random()*80},90%,75%)`});
+ say(`رنين! البلورة (${C.L} سم) تحطمت عند ${C.f} هرتز تقريبًا، وهو ترددها الطبيعي.${C.tries<=2?' من أول محاولة تقريبًا، رائع!':''}`,true);toast('💎 رنين! تحطمت البلورة')}
+function batSwarm(r){for(let i=0;i<14;i++)G.parts.push({bat:1,x:r.x+.5,y:r.y+.5,tx:G.x,ty:G.y,vx:(Math.random()-.5)*3,vy:(Math.random()-.5)*3,life:1.6,c:'#000'})}
+function hurt(msg){if(!G||G.hurtT>0||G.done)return;G.hearts--;G.lost=true;G.hurtT=1;SFX.hurt();G.shake=.6;say(msg,true);hudUpdate();
+ setTimeout(()=>{if(!G)return;G.x=G.cp.x;G.y=G.cp.y;G.hurtT=0;G.roosts.forEach(r=>{if(r.awake)r.awake=0});
+  if(G.hearts<=0){modal(`<h2>انتهت المحاولات 💜</h2><p>لا بأس! العلماء يتعلمون من التجارب التي لا تنجح. فكّر: هل كانت شدة صوتك مناسبة؟</p><div class="mrow"><button class="btn" id="mRetry">أعد المحاولة</button><button class="btn sec" id="mMap">الخريطة</button></div>`);
+   $('mRetry').onclick=()=>{closeModal();startLevel(G.idx,G.daily)};$('mMap').onclick=()=>{closeModal();goMap()}}},900)}
+/* ---------- interact ---------- */
+function frontCell(){const tx=Math.floor(G.x),ty=Math.floor(G.y);return{x:tx+G.face[0],y:ty+G.face[1],c:cell(tx+G.face[0],ty+G.face[1]),tx,ty}}
+function interact(){
+ if(!G||paused||G.done)return;audio();const fc=frontCell(),tx=fc.tx,ty=fc.ty;
+ // glyph adjacent
+ for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const k=(tx+dx)+','+(ty+dy);if(cell(tx+dx,ty+dy)==='H'&&G.glyph[k]&&!G.frag){collectFrag();return}
+  if(cell(tx+dx,ty+dy)==='H'&&!G.glyph[k]&&!G.frag){say('الجدار يبدو عاديًا في الظلام. أطلق نبضة بتردد عالٍ (أكثر من 1200 هرتز) لترى إن كان عليه نقش.',true);return}}
+ if(fc.c==='G'||fc.c==='W'){bridgeModal(fc);return}
+ say('لا شيء هنا للتفاعل. قف أمام هوّة أو ماء لبناء جسر، أو بجانب نقش لنسخه.',true);
+}
+function collectFrag(){G.frag=true;SFX.collect();hudUpdate();
+ const k=G.daily?'sun':ARTK[G.idx];
+ modal(`<h2>🪨 نسخت نقشًا قديمًا!</h2><div style="width:150px;height:150px;margin:8px auto;background:#2a1d17;border-radius:18px;padding:14px">${artSvg(k)}</div><p>${G.daily?'نقش الشمس، علامة الخروج من الكهف.':G.L.art}</p><div class="fact">هذا النقش ظهر لأن <b>الطول الموجي القصير</b> (تردد عالٍ) يرتد عن التفاصيل الصغيرة، أما الموجات الطويلة فتمر فوقها دون أن تكشفها. لهذا يستخدم الأطباء موجات فوق صوتية عالية التردد جدًا لرؤية تفاصيل دقيقة داخل الجسم.</div><div class="mrow"><button class="btn" onclick="closeModal()">متابعة</button></div>`);
+ if(!G.daily){save.frags[G.idx+1]=1;save.ev.glyph=Object.keys(save.frags).length;store()}}
+function bridgeModal(fc){
+ const E=G.echo,ok=E&&E.tx===fc.tx&&E.ty===fc.ty&&E.face[0]===G.face[0]&&E.face[1]===G.face[1]&&(E.first==='G'||E.first==='W');
+ const water=fc.c==='W';
+ if(!ok){say(water?'أولًا قِس زمن الصدى: قف على الحافة ووجهك نحو الماء، ثم أطلق نبضة.':'أولًا قِس زمن الصدى: قف على حافة الهوّة ووجهك نحو الجدار المقابل، ثم أطلق نبضة.',true);caption('〰️ أطلق نبضة وأنت تواجه الهوّة');return}
+ const key=fc.tx+','+fc.ty+','+G.face;G.bridgeTries[key]=G.bridgeTries[key]||0;
+ const tries=G.bridgeTries[key];
+ modal(`<h2>${water?'🌊 جسر فوق البحيرة':'🌉 بناء جسر فوق الهوّة'}</h2>
+ <p>${water?'أطلقت النبضة <b>داخل الماء</b> بالمِسماع المائي.':'أطلقت النبضة عبر <b>الهواء</b> نحو الجدار المقابل.'} كم يجب أن يكون طول الجسر؟</p>
+ <div class="big-num">t = ${fmt(E.t,4)} s</div><p style="text-align:center;color:var(--mut);margin-top:-4px">زمن الصدى (ذهابًا وإيابًا)</p>
+ <div class="spd"><div>سرعة الصوت في الهواء<b>343 m/s</b></div><div>سرعة الصوت في الماء<b>1480 m/s</b></div></div>
+ <div class="form" id="fHelp" style="display:${tries>=1?'block':'none'}"><div class="eq">d = v × t ÷ 2</div>${tries>=2?`<div style="text-align:center;direction:ltr">d = ${water?1480:343} × ${fmt(E.t,4)} ÷ 2 = ?</div>`:''}</div>
+ <div style="display:flex;align-items:center;gap:10px;margin-top:10px"><b>طول الجسر</b><input type="range" id="bLen" min="0" max="40" step="0.5" value="10"><span class="fv" id="bLenV" style="font-size:1.3em">10 م</span></div>
+ <div class="fine" style="justify-content:center;margin-top:6px"><button data-bl="-1">−1</button><button data-bl="-0.5">−0.5</button><button data-bl="0.5">+0.5</button><button data-bl="1">+1</button></div>
+ <div class="fb" id="bFb"></div>
+ <div class="mrow"><button class="btn" id="bBuild">ابنِ الجسر</button>${tries<1?'<button class="btn sec" id="bForm">📐 القانون</button>':''}<button class="btn sec" id="bCancel">إلغاء</button></div>`);
+ const sl=$('bLen'),upd=()=>$('bLenV').textContent=(+sl.value)+' م';sl.oninput=upd;upd();
+ document.querySelectorAll('[data-bl]').forEach(b=>b.onclick=()=>{sl.value=clamp(+sl.value+ +b.dataset.bl,0,40);upd()});
+ if($('bForm'))$('bForm').onclick=()=>{$('fHelp').style.display='block';G.hints++;$('bForm').remove()};
+ $('bCancel').onclick=closeModal;
+ $('bBuild').onclick=()=>{
+  const ans=+sl.value,d=E.n*TILE_M,tol=.5+.03*d;
+  if(Math.abs(ans-d)<=tol){
+   const sc=[100,70,40][G.bridgeTries[key]]||20;
+   if(!G.daily)(water?save.ev.bWater:save.ev.bAir).push(sc);store();
+   closeModal();buildBridge(fc,E.n,water,d);return}
+  G.bridgeTries[key]++;SFX.bad();const t=G.bridgeTries[key];
+  let msg;
+  if(water&&Math.abs(ans-V_AIR*E.t/2)<=tol)msg='استخدمت سرعة الصوت في <b>الهواء</b>! لكن النبضة سارت في <b>الماء</b>، والصوت فيه أسرع بأكثر من 4 مرات (1480 م/ث).';
+  else if(!water&&Math.abs(ans-V_WATER*E.t/2)<=tol)msg='استخدمت سرعة الصوت في الماء، لكن هذه الهوّة مليئة بالهواء (343 م/ث).';
+  else if(Math.abs(ans-2*d)<=tol*2)msg='جسرك أطول بمرتين! تذكر أن الصدى قطع المسافة <b>ذهابًا وإيابًا</b>، فاقسم على 2.';
+  else if(Math.abs(ans-d/2)<=tol)msg='جسرك نصف الطول المطلوب. يبدو أنك قسمت على 2 مرتين.';
+  else msg=`الجسر ${ans<d?'قصير':'طويل'} جدًا بنحو ${fmt(Math.abs(ans-d),1)} م. اضرب السرعة في الزمن ثم اقسم على 2.`;
+  const fb=$('bFb');fb.className='fb bad on';fb.innerHTML='✗ '+msg+(t>=3?`<br><b>تلميح:</b> الجواب بين ${Math.floor(d*.8)} و${Math.ceil(d*1.2)} م.`:'');
+  $('fHelp').style.display='block';if(t>=2&&!$('fHelp').innerHTML.includes('= ?'))$('fHelp').innerHTML+=`<div style="text-align:center;direction:ltr">d = ${water?1480:343} × ${fmt(E.t,4)} ÷ 2 = ?</div>`;
+ };
+}
+function buildBridge(fc,n,water,d){const[dx,dy]=G.face;SFX.bridge();
+ for(let k=0;k<n;k++){const x=fc.x+dx*k,y=fc.y+dy*k;setTimeout(()=>{if(G){G.grid[y][x]=dx?'L':'l';G.rev[y*G.W+x]=1;G.seen[y*G.W+x]=1;for(let i=0;i<8;i++)G.parts.push({x:x+.5,y:y+.5,vx:(Math.random()-.5)*2,vy:(Math.random()-.5)*2,life:.8,c:'#c8955a'})}},k*120)}
+ say(`أحسنت! الجسر ${d} م بالضبط. ${water?'في الماء: 1480 × الزمن ÷ 2.':'في الهواء: 343 × الزمن ÷ 2.'} الصدى يقطع المسافة مرتين، لذلك نقسم على 2.`,true);toast('🌉 بُني الجسر!')}
+function hint(){if(!G||G.daily){say('في تحدي اليوم لا توجد تلميحات. تذكر: d = v × t ÷ 2، والتردد × الطول = 17600.',true);return}
+ const h=G.L.hints[Math.min(G.hints,G.L.hints.length-1)];G.hints++;say('💡 '+h,true)}
+function pauseMenu(){modal(`<h2>استراحة</h2><p>الوقت: ${Math.floor(G.t)} ث · النبضات: ${G.pcount}</p><div class="mrow"><button class="btn" onclick="closeModal()">متابعة</button><button class="btn sec" id="pR">إعادة الغرفة</button><button class="btn sec" id="pM">الخريطة</button></div>`);
+ $('pR').onclick=()=>{closeModal();startLevel(G.idx,G.daily)};$('pM').onclick=()=>{closeModal();goMap()}}
+/* ---------- level complete ---------- */
+function complete(){
+ if(G.done)return;G.done=true;SFX.win();
+ const secs=Math.round(G.t);
+ if(G.daily){
+  const score=Math.max(100,1000-secs*3-G.pcount*6-Object.values(G.bridgeTries).reduce((a,b)=>a+b,0)*60-(3-G.hearts)*80+(G.frag?100:0));
+  const d=today(),prev=save.daily[d]||0;save.daily[d]=Math.max(prev,score);
+  if(save.lastDay!==d){const y=new Date(Date.now()-864e5),yd=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');save.streak=save.lastDay===yd?save.streak+1:1;save.lastDay=d}
+  store();
+  modal(`<h2>⚡ أنجزت تحدي اليوم!</h2><div class="big-num">${score}</div><p style="text-align:center">نقطة · الوقت ${secs} ث · ${G.pcount} نبضة${score>prev&&prev?' · رقم قياسي جديد!':''}</p><div class="fact">🔥 سلسلتك: <b>${save.streak}</b> ${save.streak===1?'يوم':'أيام'}. عُد غدًا: الهوّة والبحيرة والبلورة ستتغير مقاساتها، فلن ينفع الحفظ، بل الفهم.</div><div class="mrow"><button class="btn" id="cM">الخريطة</button><button class="btn sec" id="cR">حاول مرة أخرى</button></div>`);
+  $('cM').onclick=()=>{closeModal();goMap()};$('cR').onclick=()=>{closeModal();startLevel(0,true)};return}
+ const st=[true,!G.lost&&G.hints===0,G.frag],L=G.L,i=G.idx;
+ const old=save.lv[i+1]||{};const ms0=mastery()[L.k];
+ save.lv[i+1]={done:true,stars:[0,1,2].map(k=>st[k]||(old.stars||[])[k]||false),best:Math.min(old.best||1e9,secs)};
+ store();const ms=mastery()[L.k];
+ modal(`<h2>${i===4?'☀️ خرجت إلى النور!':'✨ اجتزت '+L.name}</h2>
+ <div class="stars">${st.map(s=>`<span class="${s?'':'off'}">⭐</span>`).join('')}</div>
+ <p style="text-align:center;color:var(--mut);font-size:.9em">⭐ اجتياز الغرفة · ⭐ دون تلميحات ودون فقد محاولة · ⭐ نسخ النقش</p>
+ <p style="text-align:center">الوقت ${secs} ث · ${G.pcount} نبضة</p>
+ <div class="fact">🔬 ${L.fact}</div>
+ <div class="mast" style="margin-top:10px"><div class="m"><span>${L.skill}<b>${ms}%</b></span><i><u style="width:${ms}%"></u></i><small>${ms>ms0?'ارتفعت مهارتك بـ '+(ms-ms0)+'%':'تقدير المهارة من طريقة لعبك'}</small></div></div>
+ ${i===4?`<p style="margin-top:10px">رأيت الشمس بعد الظلام كله، ولم تحتج إلى مصباح: كان الصوت عينيك. اكتملت مغامرتك، لكن الكهف يتغير كل يوم في <b>تحدي اليوم</b>.</p>`:''}
+ <div class="mrow">${i<4?'<button class="btn" id="cN">الغرفة التالية ←</button>':''}<button class="btn sec" id="cM">الخريطة</button><button class="btn sec" id="cR">إعادة للنجوم</button></div>`);
+ if($('cN'))$('cN').onclick=()=>{closeModal();startLevel(i+1)};$('cM').onclick=()=>{closeModal();goMap()};$('cR').onclick=()=>{closeModal();startLevel(i)};
+}
+/* ===================== LOOP ===================== */
+let last=0;
+function loop(now){if(!running)return;const dt=Math.min(.05,(now-last)/1000);last=now;if(!paused&&G)update(dt);if(G)render();requestAnimationFrame(loop)}
+function update(dt){
+ G.t+=dt;if(sayTimer>0){sayTimer-=dt;if(sayTimer<=0)nextSay()}
+ G.regen+=dt;if(G.regen>2.5){G.regen=0;if(G.energy<30){G.energy++;hudUpdate()}}
+ // move
+ if(G.hurtT<=0&&!G.done){let mx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x,my=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;
+  const l=Math.hypot(mx,my);if(l>.15){mx/=Math.max(1,l);my/=Math.max(1,l);G.face=Math.abs(mx)>Math.abs(my)?[Math.sign(mx),0]:[0,Math.sign(my)];
+   const sp=3.6*dt,r=.28;const free=(x,y)=>![[x-r,y-r],[x+r,y-r],[x-r,y+r],[x+r,y+r]].some(([a,b])=>BLOCK_WALK(cell(Math.floor(a),Math.floor(b))));
+   if(free(G.x+mx*sp,G.y))G.x+=mx*sp;if(free(G.x,G.y+my*sp))G.y+=my*sp;G.walkT+=dt}}
+ const tx=Math.floor(G.x),ty=Math.floor(G.y),here=cell(tx,ty);
+ if(here==='K'){if(G.cp.x!==tx+.5||G.cp.y!==ty+.5){G.cp={x:tx+.5,y:ty+.5};G.energy=30;hudUpdate();SFX.good();caption('🏮 نقطة استراحة: شُحنت طاقتك');if(!G.daily&&G.L.tips.K&&!G.tips.has('K')){G.tips.add('K');say(G.L.tips.K)}}}
+ if(here==='F'){G.grid[ty][tx]='.';G.energy=Math.min(30,G.energy+12);hudUpdate();SFX.collect();caption('🔋 بلورة طاقة +12')}
+ if(here==='E')complete();
+ // tips by proximity
+ if(!G.daily)for(let y=ty-2;y<=ty+2;y++)for(let x=tx-2;x<=tx+2;x++){const c=cell(x,y);if(G.L.tips[c]&&!G.tips.has(c)&&G.seen[y*G.W+x]){G.tips.add(c);say(G.L.tips[c])}}
+ // personal light
+ for(let y=ty-1;y<=ty+1;y++)for(let x=tx-1;x<=tx+1;x++){if(x<0||y<0||x>=G.W||y>=G.H)continue;const i=y*G.W+x,d=Math.hypot(x+.5-G.x,y+.5-G.y);if(d<1.4){G.rev[i]=Math.max(G.rev[i],.55-d*.25);G.seen[i]=1}}
+ // pulses
+ const SPEED=16;
+ for(const P of G.pulses){P.t+=dt;const R=P.t*SPEED,h=fHue(P.f);
+  while(P.ci<P.cells.length&&P.cells[P.ci][1]<=R){const[k,d]=P.cells[P.ci++];G.rev[k]=Math.max(G.rev[k],1-d/(P.range*1.6));G.seen[k]=1;G.hue[k]=h}
+  while(P.ei<P.ev.length&&P.ev[P.ei].d<=R){handleEvent(P,P.ev[P.ei++])}
+  while(P.hi<P.hits.length&&P.hits[P.hi].d<=R){const q=P.hits[P.hi++];if(Math.random()<.35)G.parts.push({x:q.x,y:q.y,vx:0,vy:0,life:.6,dot:1,c:`hsl(${h},95%,70%)`})}}
+ G.pulses=G.pulses.filter(P=>P.t*SPEED<P.range+6);
+ for(let i=0;i<G.rev.length;i++){if(G.rev[i]>0){G.rev[i]-=dt*.09;const fl=G.seen[i]?.13:0;if(G.rev[i]<fl)G.rev[i]=fl}}
+ for(const k in G.crys){G.crys[k].vib=Math.max(0,G.crys[k].vib-dt*.8)}
+ for(const p of G.parts){p.life-=dt;if(p.bat){p.vx+=(G.x-p.x)*dt*6;p.vy+=(G.y-p.y)*dt*6}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96}
+ G.parts=G.parts.filter(p=>p.life>0);G.floats=G.floats.filter(f=>(f.t-=dt)>0);
+ G.shake=Math.max(0,G.shake-dt);
+ G.bat.x+=(G.x-.5-G.face[0]*.4-G.bat.x)*dt*3;G.bat.y+=(G.y-.7-G.bat.y)*dt*3;
+ if(Math.random()<dt*.35)SFX.drip();
+}
+/* ===================== RENDER ===================== */
+function render(){
+ const c=cx;c.setTransform(DPR,0,0,DPR,0,0);c.fillStyle='#050409';c.fillRect(0,0,VW,VH);
+ let ox=VW/2-G.x*TS,oy=VH/2-G.y*TS;if(VW>760){ox-=60}
+ if(G.shake>0&&save.set.motion){ox+=(Math.random()-.5)*12*G.shake;oy+=(Math.random()-.5)*12*G.shake}
+ c.save();c.translate(ox,oy);
+ const x0=Math.max(0,Math.floor(-ox/TS)-1),x1=Math.min(G.W-1,Math.ceil((VW-ox)/TS)+1),y0=Math.max(0,Math.floor(-oy/TS)-1),y1=Math.min(G.H-1,Math.ceil((VH-oy)/TS)+1);
+ const T=TS,tm=G.t;
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+  const i=y*G.W+x,a=G.rev[i];if(a<.02)continue;const ch=G.grid[y][x],px=x*T,py=y*T,h=G.hue[i]||200;
+  const nb=(dx,dy)=>{const q=cell(x+dx,y+dy);return!'#HabcR'.includes(q)};
+  if(ch==='#'||ch==='H'||(ch==='r'&&!G.hollow[x+','+y])){
+   c.fillStyle=`rgba(${34+a*20},${28+a*14},${44+a*20},${a})`;c.fillRect(px,py,T+1,T+1);
+   // basalt texture dots
+   c.fillStyle=`rgba(255,255,255,${a*.05})`;const s=(x*73+y*37)%7;c.fillRect(px+T*(.2+s*.08),py+T*(.3+(s%3)*.15),2,2);
+   c.strokeStyle=`hsla(${h},95%,65%,${a*.95})`;c.lineWidth=2.2;c.beginPath();
+   if(nb(0,-1)){c.moveTo(px,py);c.lineTo(px+T,py)}if(nb(0,1)){c.moveTo(px,py+T);c.lineTo(px+T,py+T)}if(nb(-1,0)){c.moveTo(px,py);c.lineTo(px,py+T)}if(nb(1,0)){c.moveTo(px+T,py);c.lineTo(px+T,py+T)}c.stroke();
+   if(ch==='H'&&G.glyph[x+','+y]){c.save();c.translate(px+T*.08,py+T*.08);c.scale(T*.84/64,T*.84/64);c.strokeStyle=`rgba(255,200,87,${.6+a*.4})`;c.lineWidth=3.2;c.lineCap='round';c.stroke(new Path2D(ART[G.daily?'sun':ARTK[G.idx]]));c.restore();
+    c.shadowColor='#ffc857';c.shadowBlur=14;c.strokeStyle='rgba(255,200,87,.5)';c.strokeRect(px+3,py+3,T-6,T-6);c.shadowBlur=0}
+  }else if(ch==='r'){c.fillStyle=`rgba(60,40,90,${a})`;c.fillRect(px,py,T+1,T+1);c.strokeStyle=`rgba(200,120,255,${a})`;c.setLineDash([4,4]);c.strokeRect(px+3,py+3,T-6,T-6);c.setLineDash([]);
+   c.fillStyle=`rgba(230,190,255,${a})`;c.font=`${T*.45}px Cairo`;c.textAlign='center';c.textBaseline='middle';c.fillText('〰',px+T/2,py+T/2)}
+  else if(ch==='G'){c.fillStyle=`rgba(0,0,0,${a})`;c.fillRect(px,py,T+1,T+1);const g=c.createRadialGradient(px+T/2,py+T/2,1,px+T/2,py+T/2,T*.7);g.addColorStop(0,`rgba(0,0,0,${a})`);g.addColorStop(1,`rgba(70,40,90,${a*.6})`);c.fillStyle=g;c.fillRect(px,py,T,T);
+   c.strokeStyle=`rgba(255,120,120,${a*.5})`;c.setLineDash([3,5]);c.strokeRect(px+2,py+2,T-4,T-4);c.setLineDash([])}
+  else if(ch==='W'){const w=Math.sin(tm*2+x*.9+y*.5)*.08;c.fillStyle=`rgba(${20},${70+w*200},${140},${a})`;c.fillRect(px,py,T+1,T+1);c.strokeStyle=`rgba(120,220,255,${a*.4})`;c.beginPath();for(let k=0;k<2;k++){const yy=py+T*(.35+k*.35);c.moveTo(px,yy);c.quadraticCurveTo(px+T/2,yy+Math.sin(tm*3+x+k)*4,px+T,yy)}c.stroke()}
+  else{ // floor types
+   c.fillStyle=`rgba(${22+a*18},${20+a*14},${28+a*18},${a})`;c.fillRect(px,py,T+1,T+1);
+   c.fillStyle=`hsla(${h},70%,60%,${a*.06})`;c.fillRect(px,py,T,T);
+   if(ch==='L'||ch==='l'){const hz=ch==='L';c.fillStyle='rgba(0,0,0,.8)';c.fillRect(px,py,T+1,T+1);c.fillStyle=`rgba(170,118,64,${Math.max(a,.35)})`;for(let k=0;k<4;k++)c.fillRect(px+(hz?k*T/4+1:3),py+(hz?3:k*T/4+1),hz?T/4-3:T-6,hz?T-6:T/4-3)}
+   if(ch==='E'){const g=c.createRadialGradient(px+T/2,py+T/2,2,px+T/2,py+T/2,T*1.4);g.addColorStop(0,'rgba(255,240,190,.95)');g.addColorStop(1,'rgba(255,200,87,0)');c.fillStyle=g;c.fillRect(px-T,py-T,T*3,T*3);G.rev[i]=Math.max(G.rev[i],.6)}
+   if(ch==='K'){c.font=`${T*.6}px serif`;c.textAlign='center';c.textBaseline='middle';c.globalAlpha=Math.max(a,.4);c.fillText('🏮',px+T/2,py+T/2);c.globalAlpha=1}
+   if(ch==='F'){c.fillStyle=`rgba(120,240,255,${Math.max(a,.25)})`;c.beginPath();c.moveTo(px+T/2,py+T*.2);c.lineTo(px+T*.7,py+T/2);c.lineTo(px+T/2,py+T*.8);c.lineTo(px+T*.3,py+T/2);c.fill()}
+   if(ch==='B'){const r=G.roosts.find(r=>r.x===x&&r.y===y);c.globalAlpha=a;c.font=`${T*.5}px serif`;c.textAlign='center';c.textBaseline='middle';for(let k=0;k<3;k++)c.fillText(r&&r.awake?'🦇':'🦇',px+T*(.25+k*.25),py+T*(.3+(k%2)*.3));c.fillStyle='#ffc857';c.font=`bold ${T*.28}px Cairo`;if(!(r&&r.awake))c.fillText('z',px+T*.85,py+T*.15+Math.sin(tm*2)*3);c.globalAlpha=1}
+   if(ch==='T'){c.globalAlpha=a;c.fillStyle='#9a8f84';c.beginPath();c.moveTo(px+T*.3,py);c.lineTo(px+T*.5,py+T*.75);c.lineTo(px+T*.7,py);c.fill();c.globalAlpha=1}
+  }
+  if(ch==='X'){c.fillStyle=`rgba(130,120,110,${Math.max(a,.5)})`;for(let k=0;k<6;k++){c.beginPath();c.arc(px+T*(.2+(k%3)*.3),py+T*(.3+Math.floor(k/3)*.4),T*.16,0,7);c.fill()}}
+  if('abcR'.includes(ch)){const C=G.crys[x+','+y];if(C){const v=C.vib,j=save.set.motion?Math.sin(tm*60)*v*3:0,len=clamp(.35+C.L/120,.4,1.1);
+   c.save();c.translate(px+T/2+j,py+T);const hgt=T*.95*len;const gr=c.createLinearGradient(0,-hgt,0,0);gr.addColorStop(0,C.ref?'#fff3b0':'#c9f6ff');gr.addColorStop(1,C.ref?'#e0a400':'#5b6cff');
+   c.globalAlpha=Math.max(a,.35);c.fillStyle=gr;c.shadowColor=C.ref?'#ffc857':'#4de1ff';c.shadowBlur=8+v*30;c.beginPath();c.moveTo(-T*.2,0);c.lineTo(-T*.13,-hgt*.85);c.lineTo(0,-hgt);c.lineTo(T*.13,-hgt*.85);c.lineTo(T*.2,0);c.fill();c.shadowBlur=0;c.restore();
+   if(a>.15){c.fillStyle='#fff';c.font=`bold ${T*.24}px Cairo`;c.textAlign='center';c.textBaseline='top';c.globalAlpha=Math.min(1,a+.3);c.fillText(C.ref?'40 سم = 440 هرتز':C.L+' سم',px+T/2,py+2);c.globalAlpha=1}}}
+ }
+ // pulses rings: spacing ~ wavelength
+ for(const P of G.pulses){const R=P.t*16,h=fHue(P.f),sp=clamp(2.2*Math.pow(FMIN/P.f,.62),.12,2.2),n=Math.round(clamp(2.4/sp,2,9)),fade=clamp(1-R/(P.range+4),0,1);
+  for(let k=0;k<n;k++){const rr=R-k*sp;if(rr<=0)continue;c.strokeStyle=`hsla(${h},95%,${62+k*2}%,${fade*(1-k/n)*(.35+P.amp*.3)})`;c.lineWidth=1+P.amp*1.4;c.beginPath();c.arc(P.x*T,P.y*T,rr*T,0,7);c.stroke()}}
+ // particles
+ for(const p of G.parts){c.globalAlpha=clamp(p.life,0,1);if(p.bat){c.font=`${T*.4}px serif`;c.textAlign='center';c.fillText('🦇',p.x*T,p.y*T)}else{c.fillStyle=p.c;c.beginPath();c.arc(p.x*T,p.y*T,p.dot?3:2.5,0,7);c.fill()}}c.globalAlpha=1;
+ // player light + avatar
+ const pg=c.createRadialGradient(G.x*T,G.y*T,2,G.x*T,G.y*T,T*1.3);pg.addColorStop(0,'rgba(255,220,160,.22)');pg.addColorStop(1,'rgba(255,220,160,0)');c.fillStyle=pg;c.beginPath();c.arc(G.x*T,G.y*T,T*1.3,0,7);c.fill();
+ c.globalAlpha=G.hurtT>0?.4+Math.sin(tm*40)*.3:1;
+ c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(G.x*T,G.y*T+T*.32,T*.28,T*.09,0,0,7);c.fill();
+ c.font=`${T*.62}px serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(save.av||'👧',G.x*T,G.y*T-(Math.sin(G.walkT*12)*2));
+ // facing arrow
+ c.fillStyle='rgba(77,225,255,.85)';c.save();c.translate(G.x*T+G.face[0]*T*.48,G.y*T+G.face[1]*T*.48);c.rotate(Math.atan2(G.face[1],G.face[0]));c.beginPath();c.moveTo(7,0);c.lineTo(-4,-5);c.lineTo(-4,5);c.fill();c.restore();
+ c.globalAlpha=1;
+ // companion bat
+ c.save();c.translate(G.bat.x*T,G.bat.y*T+Math.sin(tm*5)*3);const wg=Math.sin(tm*14)*.5;c.fillStyle='#6c5cc4';c.beginPath();c.ellipse(0,0,T*.1,T*.12,0,0,7);c.fill();
+ c.beginPath();c.moveTo(-T*.06,0);c.quadraticCurveTo(-T*.25,-T*.15*wg-T*.05,-T*.32,T*.05);c.quadraticCurveTo(-T*.2,T*.02,-T*.06,T*.05);c.moveTo(T*.06,0);c.quadraticCurveTo(T*.25,-T*.15*wg-T*.05,T*.32,T*.05);c.quadraticCurveTo(T*.2,T*.02,T*.06,T*.05);c.fill();
+ c.fillStyle='#fff';c.beginPath();c.arc(-T*.035,-T*.03,T*.025,0,7);c.arc(T*.035,-T*.03,T*.025,0,7);c.fill();c.restore();
+ // floats
+ for(const f of G.floats){c.globalAlpha=clamp(f.t,0,1);c.fillStyle='#c9f6ff';c.font=`bold ${T*.3}px Cairo`;c.textAlign='center';c.fillText(f.txt,f.x*T,(f.y-(1.6-f.t)*.6)*T)}c.globalAlpha=1;
+ c.restore();
+ // vignette
+ const vg=c.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.3,VW/2,VH/2,Math.max(VW,VH)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.6)');c.fillStyle=vg;c.fillRect(0,0,VW,VH);
+ if(G.hurtT>0&&save.set.motion){c.fillStyle=`rgba(255,60,90,${G.hurtT*.25})`;c.fillRect(0,0,VW,VH)}
+ drawScope(true);
+}
+function drawScope(anim){
+ const s=$('scv'),c=s.getContext('2d'),W=s.width,H=s.height,E=G&&G.echo;c.clearRect(0,0,W,H);
+ c.strokeStyle='rgba(255,255,255,.08)';c.lineWidth=1;for(let i=1;i<10;i++){c.beginPath();c.moveTo(i*W/10,0);c.lineTo(i*W/10,H);c.stroke()}
+ c.beginPath();c.moveTo(0,H/2);c.lineTo(W,H/2);c.stroke();
+ const tmax=E&&E.water?.06:.25,h=G?fHue(G.f):200;
+ // emitted burst at t=0 and echo at t
+ const P=G&&G.pulses.length?G.pulses[G.pulses.length-1]:null,prog=P?clamp(P.t/1.0,0,1):1;
+ c.lineWidth=2.2;c.strokeStyle=`hsl(${h},95%,65%)`;c.beginPath();
+ const A=G?(.25+G.amp*.33):.5,cyc=clamp((G?G.f:600)/40,4,50);
+ for(let x=0;x<W;x++){const t=x/W*tmax;let y=0;
+  const b1=Math.exp(-Math.pow(t/(tmax*.035),2));y+=Math.sin(x/W*cyc*Math.PI*2)*b1*A;
+  if(E&&(!anim||prog>=Math.min(1,E.t/tmax))){const b2=Math.exp(-Math.pow((t-E.t)/(tmax*.035),2));y+=Math.sin(x/W*cyc*Math.PI*2)*b2*A*.45}
+  c.lineTo(x,H/2-y*H*.42)}c.stroke();
+ c.fillStyle='rgba(255,255,255,.5)';c.font='18px Cairo';c.textAlign='left';c.fillText('0',4,H-6);c.textAlign='right';c.fillText(tmax+' s',W-4,H-6);
+ if(E){$('scT').textContent=fmt(E.t,4)+' ث';$('scMed').textContent=E.water?'ماء · 1480 م/ث':'هواء · 343 م/ث'}
+}
+/* ===================== SCREENS ===================== */
+function goMap(){
+ running=false;G=null;show('sMap');
+ $('mAv').textContent=save.av;$('mName').textContent=save.name;const ts=totalStars();$('mRank').textContent=RANKS[Math.min(4,Math.floor(ts/3.5))];$('mStars').textContent=ts;$('mStreak').textContent=save.streak;$('bSnd').textContent=save.set.snd?'🔊':'🔇';
+ $('chGrid').innerHTML=LEVELS.map((L,i)=>{const u=unlocked(i),s=(save.lv[i+1]||{}).stars||[];return`<button class="ch ${u?'':'lk'}" data-lv="${i}" ${u?'':'disabled'}><div class="art">${artSvg(ARTK[i],'#ffc857')}</div><div class="n">الغرفة ${i+1} · ${L.skill}</div><h3>${u?'':'🔒 '}${L.name}</h3><p>${L.desc}</p><div class="st">${[0,1,2].map(k=>s[k]?'⭐':'☆').join('')}</div></button>`}).join('');
+ const d=save.daily[today()];
+ $('exGrid').innerHTML=`<button class="ch feat" data-x="daily" ${unlocked(2)?'':'disabled'}><div class="n">⚡ يتجدد كل يوم</div><h3>${unlocked(2)?'':'🔒 '}تحدي اليوم</h3><p>${unlocked(2)?'كهف جديد بمقاسات جديدة كل يوم: هوّة وبلورة وبحيرة. الحفظ لا ينفع، الفهم فقط!':'يُفتح بعد اجتياز الغرفة الثانية'} ${d?'· أفضل نتيجة اليوم: <b>'+d+'</b>':''}</p></button>
+ <button class="ch" data-x="lab"><div class="n">تجارب حرة</div><h3>🎛️ مختبر الصوت</h3><p>اصنع موجاتك، واسمعها، وحل تحديات الطول الموجي والتردد.</p></button>
+ <button class="ch" data-x="log"><div class="n">تقدمي</div><h3>📓 سجل العالِم</h3><p>مهاراتك العلمية، ولوحة النقوش، وتقرير للمعلم.</p></button>
+ <button class="ch" data-x="how"><div class="n">ابدأ من هنا</div><h3>❔ طريقة اللعب</h3><p>كيف تتحرك وتطلق النبضات وتقرأ الصدى.</p></button>`;
+ document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{audio();startLevel(+b.dataset.lv)});
+ document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{audio();const x=b.dataset.x;if(x==='daily')startLevel(0,true);if(x==='lab')openLab();if(x==='log')openLog();if(x==='how')howTo()});
+}
+function howTo(){modal(`<h2>❔ طريقة اللعب</h2>
+<p>الكهف مظلم تمامًا. أنت ترى فقط ما يعكسه <b>صوتك</b>.</p>
+<div class="fact">〰️ <b>النبضة:</b> مفتاح المسافة أو زر النبضة. تنتشر الموجة وتضيء الجدران التي ترتد عنها.<br>
+🎚️ <b>التردد:</b> المنخفض (موجات طويلة) ينفذ من العوائق ويصل أبعد، والعالي (موجات قصيرة) يكشف التفاصيل الدقيقة. لاحظ تباعد الحلقات: إنه الطول الموجي!<br>
+🔊 <b>الشدة:</b> الهمس آمن وقصير المدى، والصرخة تصل بعيدًا لكنها تحمل طاقة كبيرة.<br>
+📈 <b>راسم الموجات:</b> يعرض زمن عودة الصدى، وتستخدمه لحساب المسافات.<br>
+✋ <b>تفاعل:</b> F أو Enter، لبناء جسر أو نسخ نقش.</div>
+<p>على الجهاز اللوحي استخدم عصا التحكم والأزرار. والصوت يظهر دائمًا مكتوبًا وعلى الشاشة، فيمكن اللعب دون سماع.</p>
+<div class="mrow"><button class="btn" onclick="closeModal()">فهمت</button></div>`)}
+/* lab */
+let labF=600,labA=1;const LABCH=[
+ {t:'اصنع موجة طولها الموجي في الهواء 0.5 م تقريبًا.',ok:f=>Math.abs(V_AIR/f-.5)<=.02},
+ {t:'اجعل الموجة تكرر نفسها 4 مرات بالضبط في الشاشة (0.01 ث).',ok:f=>Math.abs(f-400)<=10},
+ {t:'اصنع صوتًا أعلى بأوكتاف واحد من 300 هرتز (أوكتاف = ضعف التردد).',ok:f=>Math.abs(f-600)<=15}];
+function openLab(){show('sLab');$('labF').value=fToR(labF);labDraw();renderLabCh()}
+function renderLabCh(){$('labCh').innerHTML=LABCH.map((ch,i)=>`<div class="chal"><span class="ok">${save.ev.lab[i]?'✅':'⬜'}</span><p>${ch.t}</p><button class="btn sec" data-lc="${i}">تحقق</button></div>`).join('');
+ document.querySelectorAll('[data-lc]').forEach(b=>b.onclick=()=>{const i=+b.dataset.lc;if(LABCH[i].ok(labF)){save.ev.lab[i]=1;store();SFX.good();toast('✅ أحسنت! تحدٍّ محلول');renderLabCh()}else{SFX.bad();toast(i===0?'λ = 343 ÷ f. جرّب مرة أخرى':i===1?'عدد القمم على الشاشة = التردد × 0.01':'ضاعف 300')}})}
+function labDraw(){const s=$('labScope'),c=s.getContext('2d'),W=s.width=s.clientWidth*DPR,H=s.height=200*DPR;c.clearRect(0,0,W,H);
+ c.strokeStyle='rgba(255,255,255,.08)';for(let i=1;i<10;i++){c.beginPath();c.moveTo(i*W/10,0);c.lineTo(i*W/10,H);c.stroke()}c.beginPath();c.moveTo(0,H/2);c.lineTo(W,H/2);c.stroke();
+ const A=[.2,.5,.9][labA],h=fHue(labF);c.strokeStyle=`hsl(${h},95%,65%)`;c.lineWidth=3*DPR;c.beginPath();for(let x=0;x<W;x++){const y=Math.sin(x/W*labF*.01*Math.PI*2)*A;c.lineTo(x,H/2-y*H*.45)}c.stroke();
+ $('labFv').textContent=labF+' هرتز';$('lvT').textContent=fmt(1000/labF,2)+' ms';$('lvL').textContent=fmt(V_AIR/labF,2)+' m';$('lvW').textContent=fmt(V_WATER/labF,2)+' m';$('lvD').textContent=AMP[labA].db+' dB'}
+$('labF').oninput=e=>{labF=rToF(+e.target.value);labDraw()};
+document.querySelectorAll('#labA button').forEach(b=>b.onclick=()=>{labA=+b.dataset.a;document.querySelectorAll('#labA button').forEach(x=>x.classList.toggle('on',x===b));labDraw()});
+$('labPlay').onclick=()=>{audio();tone(labF,.8,AMP[labA].g)};
+/* log */
+function openLog(){show('sLog');const m=mastery();
+ $('mast').innerHTML=SKILLS.map(([k,n])=>`<div class="m"><span>${n}<b>${m[k]}%</b></span><i><u style="width:${m[k]}%"></u></i><small>${evidence(k)}</small></div>`).join('');
+ $('mural').innerHTML=ARTK.map((k,i)=>`<div class="${save.frags[i+1]?'':'no'}">${save.frags[i+1]?artSvg(k):'<span style="color:var(--mut);font-size:24px">?</span>'}</div>`).join('');
+ const nf=Object.keys(save.frags).length;$('muralTxt').textContent=nf===5?'اكتملت اللوحة! قصة أناس عاشوا قرب الكهف: صادوا، ورعوا الإبل، وتركوا أيديهم على الصخر، ثم خرجوا إلى الشمس.':`جمعت ${nf} من 5 قطع. في كل غرفة نقش مخفي لا يظهر إلا بالتردد العالي.`;
+ const lines=[`تقرير لعبة صدى – ${save.name}`,`التاريخ: ${today()}`,`النجوم: ${totalStars()}/15 · الغرف المجتازة: ${Object.values(save.lv).filter(l=>l.done).length}/5 · النقوش: ${nf}/5`,''];
+ SKILLS.forEach(([k,n])=>lines.push(`${n}: ${m[k]}% (${evidence(k)})`));
+ const weak=SKILLS.filter(([k])=>m[k]<60&&m[k]>0).map(x=>x[1]);
+ lines.push('',weak.length?'يُنصح بمراجعة: '+weak.join('، '):'لا توجد نقاط ضعف واضحة في المهارات التي جرّبها الطالب.');
+ if(save.ev.bAir.some(x=>x<100))lines.push('ملاحظة: احتاج إلى أكثر من محاولة في حساب المسافة بالصدى (راجع القسمة على 2).');
+ if(save.ev.wakes>2)lines.push('ملاحظة: استخدم الشدة العالية كثيرًا في الأماكن الحساسة (راجع العلاقة بين الشدة والطاقة).');
+ $('rep').value=lines.join('\n')}
+$('bCopy').onclick=()=>{const t=$('rep');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}toast('📋 نُسخ التقرير')};
+document.querySelectorAll('[data-go="map"]').forEach(b=>b.onclick=goMap);
+$('bSnd').onclick=()=>{save.set.snd=!save.set.snd;store();goMap()};
+$('bSet').onclick=()=>{modal(`<h2>⚙️ الإعدادات</h2>
+ <label class="chal"><p>الصوت</p><input type="checkbox" id="sS" ${save.set.snd?'checked':''}></label>
+ <label class="chal"><p>الاهتزاز والوميض (أوقفه إذا كان مزعجًا)</p><input type="checkbox" id="sM" ${save.set.motion?'checked':''}></label>
+ <label class="chal"><p>نص أكبر</p><input type="checkbox" id="sB" ${save.set.big?'checked':''}></label>
+ <div class="mrow"><button class="btn" id="sOk">حفظ</button><button class="btn sec" id="sReset">بدء من جديد</button></div>`);
+ $('sOk').onclick=()=>{save.set.snd=$('sS').checked;save.set.motion=$('sM').checked;save.set.big=$('sB').checked;document.body.classList.toggle('big',save.set.big);store();closeModal();goMap()};
+ $('sReset').onclick=()=>{if(confirm('سيُحذف تقدمك كله على هذا الجهاز. متأكد؟')){localStorage.removeItem(KEY);location.reload()}}};
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal'&&G&&!G.done&&!$('mbox').querySelector('#bBuild'))closeModal()});
+/* intro */
+let pickAv='';
+document.querySelectorAll('.av').forEach(b=>b.onclick=()=>{pickAv=b.dataset.av;document.querySelectorAll('.av').forEach(x=>x.classList.toggle('on',x===b))});
+$('bStart').onclick=()=>{const n=$('inName').value.trim();if(!pickAv){$('introErr').textContent='اختر مستكشفك أولًا 👆';return}if(!n){$('introErr').textContent='اكتب اسمك';return}
+ save.name=n;save.av=pickAv;store();audio();startLevel(0)};
+/* boot */
+document.body.classList.toggle('big',!!save.set.big);
+if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
+window.__sada={get G(){return G},startLevel,goMap,pulse,interact,setF,get save(){return save},complete};
+if(save.name)goMap();else show('sIntro');
+</script>
+</body>
+</html>
